@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" data-theme="midnight-carbon">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SutraKhata — Hands-Free Voice Munshi for Bharat</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230B0C10'/><path d='M18 32h6l4-12 8 24 4-12h6' stroke='%23FF5500' stroke-width='4.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-cluster">
+      <div class="brand-mark" aria-hidden="true">
+        <span class="pulse-dot" id="engineStatusDot"></span>
+      </div>
+      <div>
+        <div class="brand-title-row">
+          <span class="brand-name">SutraKhata</span>
+          <span class="mono-badge">VOICE MUNSHI · v1.0</span>
+        </div>
+        <p class="brand-subtitle" id="storeSubtitle">Shree Ganesh Kirana &amp; Mandi · Bilingual Hinglish Core</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="studio-switcher" role="group" aria-label="Lighting studio preset">
+        <button class="studio-btn active" data-theme-target="midnight-carbon" type="button">Midnight Carbon</button>
+        <button class="studio-btn" data-theme-target="luminary-gallery" type="button">Luminary Gallery</button>
+        <button class="studio-btn" data-theme-target="saffron-brass" type="button">Saffron Brass</button>
+      </div>
+      <label class="toggle-chip" title="Speak 2-second confirmation after parsing">
+        <input type="checkbox" id="ttsToggle" checked />
+        <span>Voice Readback</span>
+      </label>
+    </div>
+  </header>
+
+  <main class="shell-grid">
+    <!-- Left Primary Workspace (62%) -->
+    <section class="stage-column">
+      <div class="acoustic-stage surface-card">
+        <canvas id="acousticCanvas" aria-label="3D Acoustic Voice Harmonic Field"></canvas>
+
+        <div class="stage-overlay-top">
+          <div class="telemetry-pill">
+            <span class="status-led" id="micStateLed"></span>
+            <span id="micStateLabel">STANDBY · PRESS SPACE OR TAP MIC</span>
+          </div>
+          <div class="telemetry-meta">
+            <span id="latencyBadge">ENGINE READY</span>
+            <span id="wisprBadge">WISPR FLOW DOCK ACTIVE</span>
+          </div>
+        </div>
+
+        <div class="stage-center-copy">
+          <span class="eyebrow">HANDS-BUSY BHARAT COMMERCE OS</span>
+          <h1>Speak messy Hinglish.<br />Keep an audited khata.</h1>
+          <p class="stage-caption">
+            Built for wet-hand rush hours. Resolves mid-sentence self-corrections, strips hesitation fillers,
+            grounds Indian SKU weights, and speaks back a 2-second confirmation.
+          </p>
+        </div>
+
+        <div class="voice-controls-dock">
+          <button id="micBtn" class="btn-primary" type="button">
+            <span class="btn-icon" aria-hidden="true">●</span>
+            <span id="micBtnLabel">Tap to Speak (Hinglish)</span>
+          </button>
+          <button id="parseBtn" class="btn-secondary" type="button">Parse Transcript</button>
+          <button id="undoBtn" class="btn-ghost" type="button">Undo Last</button>
+        </div>
+      </div>
+
+      <!-- Dictation & Wispr Flow Input Dock -->
+      <div class="dictation-panel surface-card">
+        <div class="panel-header-row">
+          <span class="mono-tag">LIVE TRANSCRIPT &amp; WISPR FLOW DICTATION BOX</span>
+          <span class="hint-text">Click inside and trigger Wispr Flow hotkey or pick a rush-hour preset below</span>
+        </div>
+
+        <textarea
+          id="transcriptInput"
+          rows="3"
+          placeholder="Example: Arey Ramesh bhai ka do kilo aata... nahi ruko, dhai kilo aata aur ek packet Amul doodh, 180 rupaye udhaar mein likh do—nahi 165 kar do, kal subah yaad dilana"
+        ></textarea>
+
+        <div class="preset-ribbon" id="presetRibbon" aria-label="Demo Utterance Presets"></div>
+      </div>
+
+      <!-- Self-Correction Diff & Confirmation Card -->
+      <div class="confirmation-panel surface-card" id="confirmationPanel">
+        <div class="panel-header-row">
+          <span class="mono-tag">SELF-CORRECTION TRACE &amp; LEDGER PREVIEW</span>
+          <span class="confidence-pill" id="confidencePill">AWAITING VOICE INPUT</span>
+        </div>
+
+        <div id="parseEmptyState" class="empty-trace">
+          Speak a transaction or select a rush-hour preset above to inspect inline self-correction resolution and structured SKU parsing.
+        </div>
+
+        <div id="parseActiveState" class="parse-results hidden">
+          <div class="diff-grid">
+            <div class="diff-box">
+              <span class="diff-label">SELF-CORRECTIONS CAUGHT</span>
+              <div id="correctionsList" class="corrections-stack"></div>
+            </div>
+            <div class="diff-box">
+              <span class="diff-label">EXTRACTED ENTITIES</span>
+              <div class="entity-summary" id="entitySummary"></div>
+            </div>
+          </div>
+
+          <div class="items-table-wrap" id="parsedItemsWrap"></div>
+
+          <div class="spoken-readback-bar">
+            <div>
+              <span class="diff-label">2-SECOND SPOKEN CONFIRMATION</span>
+              <p id="spokenConfirmationText" class="spoken-text"></p>
+            </div>
+            <div class="confirm-actions">
+              <button id="speakAgainBtn" class="btn-ghost" type="button">Replay Voice</button>
+              <button id="confirmCommitBtn" class="btn-confirm" type="button">Haan, Save Entry</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WhatsApp & UPI Receipt Preview -->
+      <div class="receipt-panel surface-card hidden" id="receiptPanel">
+        <div class="panel-header-row">
+          <span class="mono-tag">INSTANT WHATSAPP KHATA RECEIPT &amp; UPI LINK</span>
+          <button id="closeReceiptBtn" class="btn-ghost-sm" type="button">Dismiss</button>
+        </div>
+        <p id="receiptMessageText" class="receipt-copy"></p>
+        <div class="receipt-links">
+          <a id="whatsappShareLink" class="btn-secondary" target="_blank" rel="noopener noreferrer">Open WhatsApp Preview</a>
+          <code id="upiUriCode" class="upi-code"></code>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Merchant Telemetry Rail (38%) -->
+    <aside class="rail-column">
+      <div class="kpi-strip surface-card">
+        <div class="kpi-cell">
+          <span class="mono-tag">CASH / UPI TODAY</span>
+          <strong class="kpi-value" id="kpiCash">₹0</strong>
+        </div>
+        <div class="kpi-cell">
+          <span class="mono-tag">UDHAAR ISSUED</span>
+          <strong class="kpi-value accent-amber" id="kpiUdhaar">₹0</strong>
+        </div>
+        <div class="kpi-cell">
+          <span class="mono-tag">COLLECTED</span>
+          <strong class="kpi-value accent-emerald" id="kpiCollected">₹0</strong>
+        </div>
+        <div class="kpi-cell">
+          <span class="mono-tag">TOTAL MARKET BAAKI</span>
+          <strong class="kpi-value" id="kpiOutstanding">₹0</strong>
+        </div>
+      </div>
+
+      <div class="ledger-panel surface-card">
+        <div class="rail-tabs" role="tablist">
+          <button class="rail-tab active" data-tab="customers" type="button">Khata Ledger</button>
+          <button class="rail-tab" data-tab="inventory" type="button">Stock (<span id="lowStockBadge">0</span> Low)</button>
+          <button class="rail-tab" data-tab="audit" type="button">Voice Audit (<span id="correctionsBadge">0</span>)</button>
+        </div>
+
+        <div id="tab-customers" class="tab-pane active">
+          <div id="customersList" class="ledger-list"></div>
+        </div>
+
+        <div id="tab-inventory" class="tab-pane hidden">
+          <div id="inventoryList" class="ledger-list"></div>
+        </div>
+
+        <div id="tab-audit" class="tab-pane hidden">
+          <div id="auditList" class="ledger-list"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="/static/acoustic_scene.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

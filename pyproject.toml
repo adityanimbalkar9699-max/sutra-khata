@@ -1,0 +1,20 @@
+[project]
+name = "sutra-khata"
+version = "1.0.0"
+description = "Hands-free bilingual Hinglish voice ledger and udhaar manager for Bharat micro-merchants"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "pydantic>=2.9.0",
+    "rapidfuzz>=3.9.0",
+    "uvicorn>=0.32.0",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
