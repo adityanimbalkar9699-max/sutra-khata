@@ -1,0 +1,13 @@
+services:
+  sutrakhata:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - SUTRAKHATA_DB_PATH=/app/data/sutrakhata.db
+    volumes:
+      - sutrakhata_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  sutrakhata_data:
