@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import tempfile
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -21,7 +22,12 @@ from sutra_khata.models import (
 from sutra_khata.voice_parser import parse_voice_utterance
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
-DEFAULT_DB = Path(os.environ.get("SUTRAKHATA_DB_PATH", str(Path(__file__).resolve().parents[1] / "data" / "sutrakhata.db")))
+_FALLBACK_DB = (
+    Path(tempfile.gettempdir()) / "sutrakhata.db"
+    if os.environ.get("VERCEL")
+    else Path(__file__).resolve().parents[1] / "data" / "sutrakhata.db"
+)
+DEFAULT_DB = Path(os.environ.get("SUTRAKHATA_DB_PATH", str(_FALLBACK_DB)))
 
 DEMO_PRESETS: tuple[dict[str, str], ...] = (
     {
